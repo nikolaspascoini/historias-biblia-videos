@@ -4,6 +4,7 @@ TEXT = _json.load(open(f"{BASE}/stories/lote3.json"))[ORACAO]
 DISP = []
 HEADER = globals().get("HEADER_OVR", "ORAÇÃO DE HOJE")
 BIG_HOOK = True
+GLOW_STYLE = "HEADER_OVR" in globals()
 MUSIC = {"style": "piano"}
 
 
@@ -99,6 +100,53 @@ def bg(ctx, mood, t, D, z=(1.0, 1.07), cy=1100, sun=None, sun_r=0):
 
 
 # ---------------------------------------------------------------- cenas (fabricas)
+
+# ---- personagens no estilo "manto brilhante" (referencia: @voceebiblia)
+PALETA = [((0.20, 0.78, 0.70), (0.55, 1.0, 0.92)), ((0.26, 0.45, 0.90), (0.62, 0.78, 1.0)),
+          ((0.86, 0.33, 0.58), (1.0, 0.70, 0.85)), ((0.93, 0.62, 0.22), (1.0, 0.86, 0.55)),
+          ((0.55, 0.38, 0.88), (0.80, 0.68, 1.0))]
+_cor_i = [0]
+
+def cloak(ctx, x, y, h, face=1, kneel=False, glow=0.0, pal=None, armF=-0.6, **_):
+    if pal is None:
+        pal = PALETA[int(abs(x) / 97 + h / 53) % len(PALETA)]
+    base, rim = pal
+    hh = h * (0.72 if kneel else 1.0)
+    if glow > 0:
+        rg = cairo.RadialGradient(x, y - hh * 0.55, 0, x, y - hh * 0.55, hh * 0.9)
+        rg.add_color_stop_rgba(0, *rim, 0.35 * glow); rg.add_color_stop_rgba(1, *rim, 0)
+        ctx.set_source(rg); ctx.arc(x, y - hh * 0.55, hh * 0.9, 0, 6.3); ctx.fill()
+    ctx.save(); ctx.translate(x, y); ctx.scale(hh * face, hh)
+    def path():
+        ctx.new_path()
+        ctx.move_to(-0.30, 0.0)
+        ctx.curve_to(-0.26, -0.35, -0.22, -0.62, -0.16, -0.80)
+        ctx.curve_to(-0.12, -1.02, 0.14, -1.04, 0.17, -0.82)
+        ctx.curve_to(0.22, -0.62, 0.27, -0.35, 0.31, 0.0)
+        ctx.curve_to(0.10, 0.03, -0.10, 0.03, -0.30, 0.0)
+        ctx.close_path()
+    # brilho do contorno
+    for lw, al in ((0.09, 0.10), (0.05, 0.22), (0.022, 0.95)):
+        path(); ctx.set_source_rgba(*rim, al); ctx.set_line_width(lw); ctx.stroke()
+    path()
+    lg = cairo.LinearGradient(0, -1, 0, 0)
+    lg.add_color_stop_rgb(0, *[min(1, c * 1.15) for c in base]); lg.add_color_stop_rgb(1, *[c * 0.45 for c in base])
+    ctx.set_source(lg); ctx.fill()
+    # abertura do capuz (rosto escondido)
+    ctx.save(); ctx.translate(0.04, -0.80); ctx.scale(0.075, 0.10); ctx.arc(0, 0, 1, 0, 6.3); ctx.restore()
+    ctx.set_source_rgb(0.04, 0.03, 0.08); ctx.fill()
+    # manga / braco
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ax, ay = 0.08, -0.66
+    ex, ey = ax + 0.30 * math.sin(-armF if armF < 0 else 0.5), ay + 0.30 * math.cos(-armF if armF < 0 else 0.5) * (-1 if armF < -1.5 else 1)
+    for lw, col, al in ((0.11, rim, 0.25), (0.075, base, 1.0)):
+        ctx.set_source_rgba(*col, al); ctx.set_line_width(lw); ctx.move_to(ax, ay); ctx.line_to(ex, ey); ctx.stroke()
+    ctx.restore()
+
+if GLOW_STYLE:
+    person = cloak
+
+
 def S_hook(l1, l2, mood="night"):
     def f(ctx, t, D):
         k = 1 + 0.03 * math.sin(t * 2.2)

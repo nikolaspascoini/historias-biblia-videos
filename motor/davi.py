@@ -534,10 +534,12 @@ def draw_header(img):
         d.text((W / 2, 292), HANDLE, font=f2, fill=(255, 214, 74), anchor="mm", stroke_width=4, stroke_fill=(20, 10, 20))
 
 # ---------------------------------------------------------------- render
-def surface_frame(fn, t, D):
+def surface_frame(fn, t, D, z=1.0):
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     ctx = cairo.Context(s); ctx.set_antialias(cairo.ANTIALIAS_GOOD)
     ctx.set_source_rgb(0, 0, 0); ctx.paint()
+    if z != 1.0:
+        ctx.translate(W / 2, H * 0.55); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.55)
     fn(ctx, t, D)
     a = np.ndarray((H, W, 4), np.uint8, s.get_data())
     return a[:, :, [2, 1, 0]].copy()
@@ -559,7 +561,11 @@ def render_scene(k):
     D = b - a
     for f in range(f0, f1):
         T = f / FPS; tl = T - a
-        fr = surface_frame(fn, tl, D)
+        z = 1.0
+        if globals().get("PUNCH"):
+            nb = sum(1 for (sa, sb) in st if a + 0.2 < sa <= T)
+            z = 1.0 + 0.07 * (nb % 2) + 0.025 * (tl / max(D, 0.1))
+        fr = surface_frame(fn, tl, D, z)
         if k > 0 and tl < XF:
             pf, pa, pb = SCENES[k - 1][0], starts[k - 1], ends[k - 1]
             prev = surface_frame(pf, T - pa, pb - pa)
@@ -592,6 +598,14 @@ if STORY:
     exec(open(f"{BASE}/stories/{STORY}.py").read(), globals())
     SENTS = re.split(r'(?<=[.?!])\s+', TEXT)
     VOICE = os.environ.get("VOICE_FILE") or f"{BASE}/voices/{STORY}.mp3"; OUT = f"{BASE}/out_{STORY}"; os.makedirs(OUT, exist_ok=True)
+    if globals().get("TIGHT"):
+        # narracao mais rapida: corta pausas longas e acelera 7% (mesmo audio, video mais curto)
+        tv = f"{OUT}/voz_tight.wav"
+        if not os.path.exists(tv):
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", VOICE, "-af",
+                            "silenceremove=stop_periods=-1:stop_duration=0.32:stop_threshold=-35dB:stop_silence=0.3,atempo=1.07",
+                            "-ar", "44100", tv], check=True)
+        VOICE = tv
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
