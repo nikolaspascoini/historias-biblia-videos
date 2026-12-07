@@ -539,7 +539,7 @@ def surface_frame(fn, t, D, z=1.0):
     ctx = cairo.Context(s); ctx.set_antialias(cairo.ANTIALIAS_GOOD)
     ctx.set_source_rgb(0, 0, 0); ctx.paint()
     if z != 1.0:
-        ctx.translate(W / 2, H * 0.55); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.55)
+        ctx.translate(W / 2, 560); ctx.scale(z, z); ctx.translate(-W / 2, -560)
     fn(ctx, t, D)
     a = np.ndarray((H, W, 4), np.uint8, s.get_data())
     return a[:, :, [2, 1, 0]].copy()
