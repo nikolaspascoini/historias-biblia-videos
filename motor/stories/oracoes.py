@@ -3,6 +3,7 @@ import json as _json
 TEXT = _json.load(open(f"{BASE}/stories/lote3.json"))[ORACAO]
 DISP = []
 HEADER = globals().get("HEADER_OVR", "ORAÇÃO DE HOJE")
+BIG_HOOK = True
 MUSIC = {"style": "piano"}
 
 
@@ -108,7 +109,8 @@ def S_hook(l1, l2, mood="night"):
         person(ctx, 540, 1900, 820, face=1, kneel=True, robe=True, armF=-2.5, armB=-2.3, head_tilt=-0.3, glow=0.4)
         motes(ctx, t, 55)
         vignette(ctx)
-        two_line_title(ctx, l1, l2, P(t, 0.0, 0.35), size=96)
+        if not BIG_HOOK: two_line_title(ctx, l1, l2, 1.0, size=96)
+    if BIG_HOOK: f.hook = (l1, l2)
     return f
 
 

@@ -509,6 +509,22 @@ def draw_caption(img, chunks, T):
 
 HEADER = "HISTÓRIAS DA BÍBLIA"
 HANDLE = "@padrejoseanthonio"
+def draw_hook(img, lines, t):
+    # pergunta grande, amarela, ja visivel no 1o quadro (vira a capa do video)
+    d = ImageDraw.Draw(img)
+    size = 150
+    fp = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
+    while True:
+        f = ImageFont.truetype(fp, size)
+        if max(d.textlength(l, font=f) for l in lines) <= W - 110 or size <= 80: break
+        size -= 6
+    pulse = 1 + 0.025 * math.sin(t * 6)
+    f = ImageFont.truetype(fp, int(size * pulse))
+    y0 = 760 - (len(lines) - 1) * size * 0.6
+    for i, l in enumerate(lines):
+        col = (255, 214, 74) if i == len(lines) - 1 else (255, 255, 255)
+        d.text((W / 2, y0 + i * size * 1.15), l, font=f, fill=col, anchor="mm", stroke_width=12, stroke_fill=(10, 6, 14))
+
 def draw_header(img):
     d = ImageDraw.Draw(img)
     f = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Bold.otf", 40)
@@ -549,11 +565,12 @@ def render_scene(k):
             prev = surface_frame(pf, T - pa, pb - pa)
             w = ease(tl / XF)
             fr = (prev * (1 - w) + fr * w).astype(np.uint8)
-        if k == 0 and tl < 0.3: fr = (fr * (tl / 0.3)).astype(np.uint8)
         if k == len(SCENES) - 1 and b - T < 0.8: fr = (fr * ((b - T) / 0.8)).astype(np.uint8)
         img = Image.fromarray(fr)
         if k < len(SCENES) - 1 or b - T > 0.8: draw_header(img)
-        draw_caption(img, chunks, T)
+        hook = getattr(fn, "hook", None) if k == 0 else None
+        if hook: draw_hook(img, hook, tl)
+        else: draw_caption(img, chunks, T)
         p.stdin.write(img.tobytes())
     p.stdin.close()
     if p.wait() != 0: raise SystemExit(f"scene {k} failed")
