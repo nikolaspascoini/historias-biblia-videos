@@ -8,6 +8,12 @@ ja = {a["video"] for a in agenda}
 novos = 0
 for f in fila:
     v = f"{f['id']}.mp4"
+    if f.get("substitui"):
+        if v in ja or not os.path.exists(f"{R}/videos/{v}"): continue
+        for a in agenda:
+            if a["video"] == f["substitui"] and not a.get("publicado"):
+                a["video"] = v; novos += 1
+        continue
     if v not in ja and os.path.exists(f"{R}/videos/{v}"):
         agenda.append({"video": v, "quando": f["quando"], "legenda": f["legenda"]}); novos += 1
 agenda.sort(key=lambda a: a["quando"])

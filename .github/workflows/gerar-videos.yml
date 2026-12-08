@@ -61,6 +61,7 @@ jobs:
           mkdir -p /usr/share/fonts/opentype/inter /usr/share/fonts/opentype/noto
           cp motor/fonts/Inter-*.otf /usr/share/fonts/opentype/inter/
           cp motor/fonts/NotoSerifCJK-Bold.ttc /usr/share/fonts/opentype/noto/
+          cp motor/fonts/Oswald-Bold.ttf /usr/share/fonts/opentype/noto/
           fc-cache -f > /dev/null
       - name: Renderizar parte das cenas
         env:
@@ -97,6 +98,7 @@ jobs:
           mkdir -p /usr/share/fonts/opentype/inter /usr/share/fonts/opentype/noto
           cp motor/fonts/Inter-*.otf /usr/share/fonts/opentype/inter/
           cp motor/fonts/NotoSerifCJK-Bold.ttc /usr/share/fonts/opentype/noto/
+          cp motor/fonts/Oswald-Bold.ttf /usr/share/fonts/opentype/noto/
           fc-cache -f > /dev/null
       - uses: actions/download-artifact@v4
         with:
