@@ -229,7 +229,7 @@ def HOOK(who, bg="noite", pose="maos_rosto", mood="triste", props=()):
 # ---------------------------------------------------------------- roteiros visuais
 _DES = lambda bg="deserto": bg
 CENAS = {
- "prodigo": [
+ "prodigo_ferida": [
     (HOOK("filho", "noite", "maos_rosto", "triste", [lambda c, t, D: house2(c, 220, 1500, 360, lit=0.4)]), 0),
     (G("verde", p("pai", 330, "pe", "triste", 880), p("filho", 760, "aponta", "bravo", 880, flip=-1, talk=1.0)), 1),
     (G("verde", p("pai", 330, "maos_rosto", "triste", 880), p("filho", 760, "pe", "bravo", 880, flip=-1), pre=[lambda c, t, D: coins(c, 540, 1300, 200, t)]), 3),
@@ -422,7 +422,7 @@ CENAS = {
     (G("cidade", p("fiel", 540, "aponta", "bravo", 900), pre=[lambda c, t, D: stones(c, t, D, ((760, 1150),), 40)]), 22),
     (G("ouro", p("jesus", 540, "bracos", "feliz", 920), bm=0.4), 23),
     (CTA("adult"), 25)],
- "zaqueu": [
+ "zaqueu_ferida": [
     (HOOK("fiel", "cidade", "maos_rosto", "triste"), 0),
     (G("cidade", p("zaqueu", 540, "segura", "feliz", 760), pre=[lambda c, t, D: chest(c, 760, FG, 160, t)]), 1),
     (G("cidade", p("zaqueu", 380, "aponta", "bravo", 760), p("fiel", 760, "maos_rosto", "triste", 880, flip=-1), pre=[lambda c, t, D: coins(c, 560, 1300, 140, t)]), 2),
